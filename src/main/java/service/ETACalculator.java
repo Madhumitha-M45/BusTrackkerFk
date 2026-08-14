@@ -13,15 +13,10 @@ public class ETACalculator {
     private static final DateTimeFormatter AM_PM_FORMATTER =
             DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH);
 
-    /*
-     * Supported timestamp examples:
-     *
-     * 2026-08-13 16:42
-     * 2026-08-13 16:42:18
-     * 2026-8-13 16:42
-     * 2026-8-13T16:42
-     * 2026-8-13T16:42:18
-     */
+    private static final DateTimeFormatter TWENTY_FOUR_HOUR_FORMATTER =
+            DateTimeFormatter.ofPattern("H:mm", Locale.ENGLISH);
+
+
     private static final DateTimeFormatter FLEXIBLE_TIMESTAMP_FORMATTER =
             new DateTimeFormatterBuilder()
                     .appendPattern("yyyy-M-d")
@@ -37,25 +32,14 @@ public class ETACalculator {
                     .optionalEnd()
                     .toFormatter(Locale.ENGLISH);
 
-    private static final DateTimeFormatter TWENTY_FOUR_HOUR_FORMATTER =
-            DateTimeFormatter.ofPattern("H:mm", Locale.ENGLISH);
-
     private ETACalculator() {
         // Prevent object creation
     }
-
-    // =========================================================
-    // ROUND DISTANCE
-    // =========================================================
 
     public static double roundDistance(double distance) {
 
         return Math.round(distance * 10.0) / 10.0;
     }
-
-    // =========================================================
-    // CALCULATE ETA IN MINUTES
-    // =========================================================
 
     public static long calculateETAMinutes(
             double distanceKm,
@@ -66,8 +50,6 @@ public class ETACalculator {
         }
 
         double effectiveSpeed = speedKmPerHour;
-
-        // Use default speed when bus speed is invalid.
         if (effectiveSpeed <= 0) {
             effectiveSpeed = DEFAULT_SPEED;
         }
@@ -75,14 +57,11 @@ public class ETACalculator {
         double timeInMinutes =
                 (distanceKm / effectiveSpeed) * 60.0;
 
-        long minutes = Math.round(timeInMinutes);
+        long minutes =
+                Math.round(timeInMinutes);
 
         return Math.max(1, minutes);
     }
-
-    // =========================================================
-    // FORMAT ETA
-    // =========================================================
 
     public static String formatETAString(long minutes) {
 
@@ -98,7 +77,8 @@ public class ETACalculator {
         long remainingMinutes = minutes % 60;
 
         if (remainingMinutes == 0) {
-            return hours + (hours == 1 ? " hr" : " hrs");
+            return hours
+                    + (hours == 1 ? " hr" : " hrs");
         }
 
         return hours
@@ -107,17 +87,16 @@ public class ETACalculator {
                 + " mins";
     }
 
-    // =========================================================
-    // FORMAT TIME INTO 12-HOUR FORMAT
-    // =========================================================
-
     public static String format12HourTime(String timeStr) {
 
-        if (timeStr == null || timeStr.trim().isEmpty()) {
+        if (timeStr == null ||
+                timeStr.trim().isEmpty()) {
+
             return "12:00 PM";
         }
 
-        String cleanTime = timeStr.trim();
+        String cleanTime =
+                timeStr.trim();
 
         try {
 
@@ -127,12 +106,16 @@ public class ETACalculator {
             // -------------------------------------------------
 
             try {
-                LocalTime time = LocalTime.parse(
-                        cleanTime,
+
+                LocalTime time =
+                        LocalTime.parse(
+                                cleanTime,
+                                AM_PM_FORMATTER
+                        );
+
+                return time.format(
                         AM_PM_FORMATTER
                 );
-
-                return time.format(AM_PM_FORMATTER);
 
             } catch (Exception ignored) {
             }
@@ -157,13 +140,6 @@ public class ETACalculator {
                         .format(AM_PM_FORMATTER);
             }
 
-            // -------------------------------------------------
-            // Remove milliseconds
-            // Example:
-            // 16:42:18.123
-            // ->
-            // 16:42:18
-            // -------------------------------------------------
 
             if (cleanTime.contains(".")) {
 
@@ -174,16 +150,15 @@ public class ETACalculator {
                         );
             }
 
-            // -------------------------------------------------
-            // HH:mm:ss
-            // -------------------------------------------------
-
+        
             try {
 
                 LocalTime time =
                         LocalTime.parse(cleanTime);
 
-                return time.format(AM_PM_FORMATTER);
+                return time.format(
+                        AM_PM_FORMATTER
+                );
 
             } catch (Exception ignored) {
             }
@@ -198,7 +173,9 @@ public class ETACalculator {
                             TWENTY_FOUR_HOUR_FORMATTER
                     );
 
-            return time.format(AM_PM_FORMATTER);
+            return time.format(
+                    AM_PM_FORMATTER
+            );
 
         } catch (Exception e) {
 
@@ -227,12 +204,6 @@ public class ETACalculator {
 
             LocalTime baseTime;
 
-            // -------------------------------------------------
-            // 1. AM/PM
-            // Example:
-            // 04:42 PM
-            // -------------------------------------------------
-
             try {
 
                 baseTime =
@@ -242,13 +213,6 @@ public class ETACalculator {
                         );
 
             } catch (Exception ignored) {
-
-                // -------------------------------------------------
-                // 2. Date + time
-                //
-                // 2026-08-13 16:42:18
-                // 2026-08-13T16:42:18
-                // -------------------------------------------------
 
                 if (cleanTimestamp.contains("-")) {
 
@@ -276,10 +240,6 @@ public class ETACalculator {
                                 );
                     }
 
-                    // -------------------------------------------------
-                    // 3. HH:mm:ss
-                    // -------------------------------------------------
-
                     try {
 
                         baseTime =
@@ -288,11 +248,6 @@ public class ETACalculator {
                                 );
 
                     } catch (Exception ex) {
-
-                        // -------------------------------------------------
-                        // 4. HH:mm
-                        // -------------------------------------------------
-
                         baseTime =
                                 LocalTime.parse(
                                         cleanTimestamp,
@@ -306,7 +261,9 @@ public class ETACalculator {
                     Math.max(0, etaMinutes);
 
             LocalTime arrivalTime =
-                    baseTime.plusMinutes(safeMinutes);
+                    baseTime.plusMinutes(
+                            safeMinutes
+                    );
 
             return arrivalTime.format(
                     AM_PM_FORMATTER

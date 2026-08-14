@@ -80,113 +80,30 @@ public class Controller {
                     .status( Response.Status.INTERNAL_SERVER_ERROR ).entity(Map.of("error",e.getMessage() != null? e.getMessage() : "Internal server error")).build();
         }
     }
-    private final DeviceTokenService deviceTokenService =
-
-            new DeviceTokenService();
-    private final DeviceTokenRepository deviceTokenRepository =
-
-            new DeviceTokenRepository();
-     
+    private final DeviceTokenService deviceTokenService = new DeviceTokenService();
+    private final DeviceTokenRepository deviceTokenRepository = new DeviceTokenRepository();
     @POST
-
     @Path("/device/register")
-
     @Consumes(MediaType.APPLICATION_JSON)
-
     public Response registerDevice(DeviceTokenRequest request) {
-     
         try {
-     
             System.out.println("=================================");
-
             System.out.println("POST /bus/device/register");
-
             System.out.println("=================================");
-     
             if (request == null) {
-
-                return Response
-
-                        .status(Response.Status.BAD_REQUEST)
-
-                        .entity(Map.of(
-
-                                "error",
-
-                                "Request body is required"
-
-                        ))
-
-                        .build();
-
+                return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error","Request body is required")).build();
             }
-     
-            if (request.getDeviceToken() == null ||
-
-                    request.getDeviceToken().trim().isEmpty()) {
-     
-                return Response
-
-                        .status(Response.Status.BAD_REQUEST)
-
-                        .entity(Map.of(
-
-                                "error",
-
-                                "Device token is required"
-
-                        ))
-
-                        .build();
-
+            if (request.getDeviceToken() == null ||request.getDeviceToken().trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error","Device token is required")).build();
             }
-     
-            if (request.getBusId() == null ||
-
-                    request.getBusId().trim().isEmpty()) {
-     
-                return Response
-
-                        .status(Response.Status.BAD_REQUEST)
-
-                        .entity(Map.of(
-
-                                "error",
-
-                                "Bus ID is required"
-
-                        ))
-
-                        .build();
-
+            if (request.getBusId() == null || request.getBusId().trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST).entity(Map.of("error","Bus ID is required")).build();
             }
-     
-            if (request.getBoardingStop() == null ||
-
-                    request.getBoardingStop().trim().isEmpty()) {
-     
-                return Response
-
-                        .status(Response.Status.BAD_REQUEST)
-
-                        .entity(Map.of(
-
-                                "error",
-
-                                "Boarding stop is required"
-
-                        ))
-
-                        .build();
-
+            if (request.getBoardingStop() == null ||request.getBoardingStop().trim().isEmpty()) {
+                return Response.status(Response.Status.BAD_REQUEST) .entity(Map.of("error","Boarding stop is required")).build();
             }
-     
-            if (request.getDestinationStop() == null ||
-
-                    request.getDestinationStop().trim().isEmpty()) {
-     
+            if (request.getDestinationStop() == null ||request.getDestinationStop().trim().isEmpty()) {
                 return Response
-
                         .status(Response.Status.BAD_REQUEST)
 
                         .entity(Map.of(
@@ -226,83 +143,23 @@ public class Controller {
                     request.getDestinationStop().trim()
 
             );
-     
             token.setActive(true);
-
             token.setCompleted(false);
-     
             deviceTokenRepository.save(token); 
-            
-            System.out.println(         "Device registered for bus: "+request.getBusId() );
-            
-     
-            /*
-
-             * IMPORTANT:
-
-             *
-
-             * Here we will save the DeviceToken
-
-             * into MongoDB.
-
-             *
-
-             * We will implement this in the next step.
-
-             */
-     
-            return Response
-
-                    .ok(Map.of(
-
+            System.out.println("Device registered for bus: "+request.getBusId());
+            return Response.ok(Map.of(
                             "message",
-
                             "Bus notification subscription received successfully",
-     
                             "busId",
-
-                            token.getBusId(),
-     
+                            token.getBusId(),     
                             "boardingStop",
-
                             token.getBoardingStop(),
-     
-                            "destinationStop",
-
-                            token.getDestinationStop()
-
-                    ))
-
-                    .build();
+                            "destinationStop",token.getDestinationStop())).build();
      
         } catch (Exception e) {
-     
-            System.err.println(
-
-                    "ERROR IN POST /bus/device/register"
-
-            );
-     
+        	System.err.println("ERROR IN POST /bus/device/register");    
             e.printStackTrace();
-     
-            return Response
-
-                    .status(Response.Status.INTERNAL_SERVER_ERROR)
-
-                    .entity(Map.of(
-
-                            "error",
-
-                            e.getMessage() != null
-
-                                    ? e.getMessage()
-
-                                    : "Internal server error"
-
-                    ))
-
-                    .build();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(Map.of("error",e.getMessage() != null? e.getMessage(): "Internal server error")).build();
 
         }
 

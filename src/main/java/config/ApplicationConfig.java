@@ -10,7 +10,7 @@ public class ApplicationConfig extends ResourceConfig {
 
     public ApplicationConfig() {
 
-        packages("api");
+        packages("controller");
 
         register(JacksonFeature.class);
 

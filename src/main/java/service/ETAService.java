@@ -1,4 +1,5 @@
 package service;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -37,8 +38,6 @@ public class ETAService {
 
     // =========================================================
     // SEARCH STOPS
-    // Used by:
-    // GET /bus/stops?query=tiru
     // =========================================================
 
     public List<String> searchStops(String query) {
@@ -49,20 +48,20 @@ public class ETAService {
 
         String searchText = query.trim().toLowerCase();
 
-        return stopRepository.getAllStops()
+        return stopRepository
+                .getAllStops()
                 .stream()
                 .map(Stop::getStopName)
                 .filter(name -> name != null)
                 .filter(name ->
-                        name.toLowerCase().contains(searchText))
+                        name.toLowerCase().contains(searchText)
+                )
                 .distinct()
                 .collect(Collectors.toList());
     }
 
     // =========================================================
     // SEARCH BUS
-    // Used by:
-    // POST /bus/search
     // =========================================================
 
     public List<ETAResponse> searchBus(ETARequest request) {
@@ -169,33 +168,29 @@ public class ETAService {
                 busLocationRepository
                         .getAllBusLocations()
                         .stream()
-
                         .filter(loc ->
-                                loc != null
-                                        && loc.getRouteId() != null
-                                        && route.getRouteId()
+                                loc != null &&
+                                loc.getRouteId() != null &&
+                                route.getRouteId()
                                         .equalsIgnoreCase(
                                                 loc.getRouteId()
                                         )
                         )
-
                         .filter(loc ->
                                 isBusActive(loc.getStatus())
                         )
-
                         .filter(loc ->
                                 !hasBusPassedStop(
                                         routeStops,
                                         loc,
-                                        boardingRouteStop
-                                                .getStopOrder()
+                                        boardingRouteStop.getStopOrder()
                                 )
                         )
-
                         .collect(Collectors.toList());
 
         BusLocation selectedBus =
-                validBuses.stream()
+                validBuses
+                        .stream()
                         .min(
                                 Comparator.comparingDouble(
                                         bus ->
@@ -211,6 +206,7 @@ public class ETAService {
 
         return buildETAResponse(
                 request,
+                route,
                 routeStops,
                 boardingRouteStop,
                 destinationRouteStop,
@@ -219,7 +215,7 @@ public class ETAService {
     }
 
     // =========================================================
-    // CALCULATE ETA FOR ALL ACTIVE BUSES
+    // CALCULATE ETA FOR ALL BUSES
     // =========================================================
 
     public List<ETAResponse> calculateETAForAllBuses(
@@ -233,10 +229,14 @@ public class ETAService {
         }
 
         Stop boardingStop =
-                findStopByName(request.getBoardingStop());
+                findStopByName(
+                        request.getBoardingStop()
+                );
 
         Stop destinationStop =
-                findStopByName(request.getDestinationStop());
+                findStopByName(
+                        request.getDestinationStop()
+                );
 
         if (boardingStop == null ||
                 destinationStop == null) {
@@ -287,29 +287,24 @@ public class ETAService {
                 busLocationRepository
                         .getAllBusLocations()
                         .stream()
-
                         .filter(loc ->
-                                loc != null
-                                        && loc.getRouteId() != null
-                                        && route.getRouteId()
+                                loc != null &&
+                                loc.getRouteId() != null &&
+                                route.getRouteId()
                                         .equalsIgnoreCase(
                                                 loc.getRouteId()
                                         )
                         )
-
                         .filter(loc ->
                                 isBusActive(loc.getStatus())
                         )
-
                         .filter(loc ->
                                 !hasBusPassedStop(
                                         routeStops,
                                         loc,
-                                        boardingRouteStop
-                                                .getStopOrder()
+                                        boardingRouteStop.getStopOrder()
                                 )
                         )
-
                         .collect(Collectors.toList());
 
         for (BusLocation bus : validBuses) {
@@ -317,6 +312,7 @@ public class ETAService {
             responses.add(
                     buildETAResponse(
                             request,
+                            route,
                             routeStops,
                             boardingRouteStop,
                             destinationRouteStop,
@@ -334,6 +330,7 @@ public class ETAService {
 
     private ETAResponse buildETAResponse(
             ETARequest request,
+            Route route,
             List<RouteStop> routeStops,
             RouteStop boardingRouteStop,
             RouteStop destinationRouteStop,
@@ -342,21 +339,21 @@ public class ETAService {
         ETAResponse response =
                 new ETAResponse();
 
+        // =====================================================
+        // TIMESTAMP
+        // =====================================================
+
         String timestamp;
 
         if (busLocation != null &&
                 busLocation.getLastUpdated() != null &&
-                !busLocation.getLastUpdated()
-                        .trim()
-                        .isEmpty()) {
+                !busLocation.getLastUpdated().trim().isEmpty()) {
 
             timestamp =
                     busLocation.getLastUpdated();
 
         } else if (request.getTravelTime() != null &&
-                !request.getTravelTime()
-                        .trim()
-                        .isEmpty()) {
+                !request.getTravelTime().trim().isEmpty()) {
 
             timestamp =
                     request.getTravelTime();
@@ -373,7 +370,7 @@ public class ETAService {
         }
 
         // =====================================================
-        // LIVE BUS AVAILABLE
+        // BUS EXISTS
         // =====================================================
 
         if (busLocation != null) {
@@ -382,7 +379,34 @@ public class ETAService {
                     busLocation.getSpeed();
 
             // -------------------------------------------------
+            // BUS ID
+            // -------------------------------------------------
+
+            response.setBusId(
+                    busLocation.getBusId()
+            );
+
+            // -------------------------------------------------
+            // BUS NUMBER
+            // -------------------------------------------------
+            //
+            // BusLocation does not contain busNumber.
+            // Leave null until BusRepository is connected.
+            //
+            // -------------------------------------------------
+
+            response.setBusNumber(null);
+
+            // -------------------------------------------------
             // STATUS
+            // -------------------------------------------------
+
+            response.setStatus(
+                    busLocation.getStatus()
+            );
+
+            // -------------------------------------------------
+            // STATUS BANNER
             // -------------------------------------------------
 
             if ("WAITING".equalsIgnoreCase(
@@ -393,70 +417,86 @@ public class ETAService {
 
                 response.setStatusBanner(
                         "Bus is waiting at "
-                                + busLocation
-                                .getCurrentStopName()
+                                + busLocation.getCurrentStopName()
                 );
 
             } else {
 
                 response.setStatusBanner(
                         "Bus is running towards "
-                                + busLocation
-                                .getNextStopName()
+                                + busLocation.getNextStopName()
                 );
             }
 
             // -------------------------------------------------
-            // CURRENT BUS INFORMATION
+            // CURRENT STOP
             // -------------------------------------------------
 
             response.setCurrentStop(
                     busLocation.getCurrentStopName()
             );
 
+            // -------------------------------------------------
+            // NEXT STOP
+            // -------------------------------------------------
+
             response.setNextStop(
                     busLocation.getNextStopName()
             );
 
+            // -------------------------------------------------
+            // SPEED
+            // -------------------------------------------------
+
             response.setSpeed(
                     ETACalculator.roundDistance(speed)
-                            + " km/hr"
             );
+
+            // -------------------------------------------------
+            // DISTANCE TO NEXT STOP
+            // -------------------------------------------------
 
             response.setDistanceToNextStop(
                     ETACalculator.roundDistance(
                             busLocation.getDistanceRemaining()
                     )
-                            + " km"
             );
 
-            // -------------------------------------------------
+            // =================================================
             // DISTANCE TO BOARDING STOP
-            // -------------------------------------------------
+            // =================================================
 
             double distToBoarding =
                     calculateSegmentDistanceToStop(
                             routeStops,
                             busLocation,
-                            boardingRouteStop
-                                    .getStopOrder()
+                            boardingRouteStop.getStopOrder()
                     );
 
-            // -------------------------------------------------
+            // =================================================
             // DISTANCE TO DESTINATION
-            // -------------------------------------------------
+            // =================================================
 
             double distToDestination =
                     calculateSegmentDistanceToStop(
                             routeStops,
                             busLocation,
-                            destinationRouteStop
-                                    .getStopOrder()
+                            destinationRouteStop.getStopOrder()
                     );
 
-            // -------------------------------------------------
-            // ETA
-            // -------------------------------------------------
+            distToBoarding =
+                    ETACalculator.roundDistance(
+                            distToBoarding
+                    );
+
+            distToDestination =
+                    ETACalculator.roundDistance(
+                            distToDestination
+                    );
+
+            // =================================================
+            // ETA TO BOARDING
+            // =================================================
 
             long boardingEtaMins =
                     ETACalculator.calculateETAMinutes(
@@ -464,18 +504,26 @@ public class ETAService {
                             speed
                     );
 
+            // =================================================
+            // ETA TO DESTINATION
+            // =================================================
+
             long destinationEtaMins =
                     ETACalculator.calculateETAMinutes(
                             distToDestination,
                             speed
                     );
 
-            // -------------------------------------------------
+            // =================================================
             // BOARDING
-            // -------------------------------------------------
+            // =================================================
 
             response.setBoardingStop(
                     boardingRouteStop.getStopName()
+            );
+
+            response.setRemainingDistanceToBoardingStop(
+                    distToBoarding
             );
 
             response.setBoardingEta(
@@ -491,19 +539,16 @@ public class ETAService {
                     )
             );
 
-            // -------------------------------------------------
+            // =================================================
             // DESTINATION
-            // -------------------------------------------------
+            // =================================================
 
             response.setDestinationStop(
                     destinationRouteStop.getStopName()
             );
 
             response.setDestinationRemainingDistance(
-                    ETACalculator.roundDistance(
-                            distToDestination
-                    )
-                            + " km"
+                    distToDestination
             );
 
             response.setDestinationEta(
@@ -519,9 +564,51 @@ public class ETAService {
                     )
             );
 
-            // -------------------------------------------------
+            // =================================================
+            // STARTING FROM
+            // =================================================
+
+            response.setStartingFrom(
+                    route.getSource()
+            );
+
+            // =================================================
+            // DEPARTURE TIME
+            // =================================================
+            //
+            // Route does not contain departureTime.
+            // Therefore we cannot populate the real value yet.
+            //
+            // =================================================
+
+            response.setDepartureTime(
+                    "N/A"
+            );
+
+            // =================================================
+            // LATITUDE / LONGITUDE
+            // =================================================
+            //
+            // BusLocation does not currently contain these fields.
+            //
+            // =================================================
+
+            response.setLatitude(0.0);
+            response.setLongitude(0.0);
+
+            // =================================================
+            // LAST UPDATED
+            // =================================================
+
+            response.setLastUpdated(
+                    ETACalculator.format12HourTime(
+                            timestamp
+                    )
+            );
+
+            // =================================================
             // ROUTE TIMELINE
-            // -------------------------------------------------
+            // =================================================
 
             response.setRouteStops(
                     buildTimeline(
@@ -534,20 +621,33 @@ public class ETAService {
         } else {
 
             // =================================================
-            // NO LIVE BUS
+            // NO ACTIVE BUS
             // =================================================
+
+            response.setBusId(null);
+            response.setBusNumber(null);
+
+            response.setStatus(
+                    "NO_BUS"
+            );
 
             response.setStatusBanner(
                     "No active bus available on this route"
             );
 
+            response.setSpeed(0.0);
+
             response.setCurrentStop("N/A");
             response.setNextStop("N/A");
-            response.setSpeed("0.0 km/hr");
-            response.setDistanceToNextStop("0.0 km");
+
+            response.setDistanceToNextStop(0.0);
 
             response.setBoardingStop(
                     boardingRouteStop.getStopName()
+            );
+
+            response.setRemainingDistanceToBoardingStop(
+                    0.0
             );
 
             response.setBoardingEta(
@@ -563,7 +663,7 @@ public class ETAService {
             );
 
             response.setDestinationRemainingDistance(
-                    "0.0 km"
+                    0.0
             );
 
             response.setDestinationEta(
@@ -574,20 +674,35 @@ public class ETAService {
                     "N/A"
             );
 
+            response.setStartingFrom(
+                    route.getSource()
+            );
+
+            response.setDepartureTime(
+                    "N/A"
+            );
+
+            response.setLatitude(0.0);
+            response.setLongitude(0.0);
+
+            response.setLastUpdated(
+                    ETACalculator.format12HourTime(
+                            timestamp
+                    )
+            );
+
             response.setRouteStops(
-                    buildEmptyTimeline(routeStops)
+                    buildEmptyTimeline(
+                            routeStops
+                    )
             );
         }
-
-        response.setLastUpdated(
-                "Last updated: " + timestamp
-        );
 
         return response;
     }
 
     // =========================================================
-    // CALCULATE DISTANCE FROM BUS TO TARGET STOP
+    // CALCULATE SEGMENT DISTANCE
     // =========================================================
 
     private double calculateSegmentDistanceToStop(
@@ -621,27 +736,20 @@ public class ETAService {
                         ? nextStop.getStopOrder()
                         : currentOrder + 1;
 
-        // Target is already reached/passed.
         if (targetStopOrder <= currentOrder) {
             return 0.0;
         }
 
-        /*
-         * distanceRemaining is treated as the distance
-         * from the current bus position to the next stop.
-         */
         double totalDistance =
                 Math.max(
                         0.0,
                         busLocation.getDistanceRemaining()
                 );
 
-        // Target is the next stop.
         if (targetStopOrder == nextOrder) {
             return totalDistance;
         }
 
-        // Add distances between subsequent stops.
         for (RouteStop routeStop : routeStops) {
 
             if (routeStop.getStopOrder() > nextOrder
@@ -652,8 +760,7 @@ public class ETAService {
                 totalDistance +=
                         Math.max(
                                 0.0,
-                                routeStop
-                                        .getDistanceFromPrevious()
+                                routeStop.getDistanceFromPrevious()
                         );
             }
         }
@@ -662,7 +769,7 @@ public class ETAService {
     }
 
     // =========================================================
-    // CHECK WHETHER BUS PASSED BOARDING STOP
+    // CHECK WHETHER BUS PASSED STOP
     // =========================================================
 
     private boolean hasBusPassedStop(
@@ -731,14 +838,12 @@ public class ETAService {
             boolean isCurrentStop =
                     routeStop.getStopId() != null
                             &&
-                            busLocation.getCurrentStopId() != null
+                    busLocation.getCurrentStopId() != null
                             &&
-                            routeStop
-                                    .getStopId()
-                                    .equalsIgnoreCase(
-                                            busLocation
-                                                    .getCurrentStopId()
-                                    );
+                    routeStop.getStopId()
+                            .equalsIgnoreCase(
+                                    busLocation.getCurrentStopId()
+                            );
 
             if (isCurrentStop) {
 
@@ -770,8 +875,7 @@ public class ETAService {
                         calculateSegmentDistanceToStop(
                                 routeStops,
                                 busLocation,
-                                routeStop
-                                        .getStopOrder()
+                                routeStop.getStopOrder()
                         );
 
                 long etaMinutes =
@@ -789,8 +893,7 @@ public class ETAService {
                 item.setDistanceAwayText(
                         ETACalculator.roundDistance(
                                 distanceFromBus
-                        )
-                                + " km away"
+                        ) + " km away"
                 );
             }
 
@@ -801,7 +904,7 @@ public class ETAService {
     }
 
     // =========================================================
-    // BUILD EMPTY TIMELINE
+    // EMPTY ROUTE TIMELINE
     // =========================================================
 
     private List<RouteStopDetailDTO> buildEmptyTimeline(
@@ -835,10 +938,8 @@ public class ETAService {
 
             item.setDistanceAwayText(
                     ETACalculator.roundDistance(
-                            routeStop
-                                    .getDistanceFromPrevious()
-                    )
-                            + " km away"
+                            routeStop.getDistanceFromPrevious()
+                    ) + " km away"
             );
 
             timeline.add(item);
@@ -863,16 +964,13 @@ public class ETAService {
                 .getAllStops()
                 .stream()
                 .filter(stop ->
-                        stop != null
-                                &&
-                                stop.getStopName() != null
+                        stop != null &&
+                        stop.getStopName() != null
                 )
                 .filter(stop ->
-                        stopName
-                                .trim()
+                        stopName.trim()
                                 .equalsIgnoreCase(
-                                        stop.getStopName()
-                                                .trim()
+                                        stop.getStopName().trim()
                                 )
                 )
                 .findFirst()
@@ -898,6 +996,7 @@ public class ETAService {
 
             if (route == null ||
                     route.getRouteId() == null) {
+
                 continue;
             }
 
@@ -962,7 +1061,7 @@ public class ETAService {
     }
 
     // =========================================================
-    // CHECK BUS STATUS
+    // CHECK ACTIVE BUS
     // =========================================================
 
     private boolean isBusActive(String status) {
