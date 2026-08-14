@@ -1,123 +1,117 @@
-<<<<<<< HEAD
- <project xmlns="http://maven.apache.org/POM/4.0.0"
-
-=======
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
->>>>>>> branch 'main' of https://github.com/Godson-Devops/fltbtracker.git
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-<<<<<<< HEAD
-
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
-https://maven.apache.org/xsd/maven-4.0.0.xsd">
- 
-=======
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
->>>>>>> branch 'main' of https://github.com/Godson-Devops/fltbtracker.git
     <modelVersion>4.0.0</modelVersion>
- 
+
     <groupId>BusTracker</groupId>
-<artifactId>BusTracker</artifactId>
-<version>0.0.1-SNAPSHOT</version>
-<packaging>war</packaging>
- 
+    <artifactId>BusTracker</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>war</packaging>
+
     <properties>
-<maven.compiler.release>17</maven.compiler.release>
-<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
- 
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
         <jersey.version>3.1.5</jersey.version>
-<mongodb.version>5.5.1</mongodb.version>
-</properties>
- 
+        <mongodb.version>5.5.1</mongodb.version>
+    </properties>
+
     <dependencies>
- 
+
         <!-- Jakarta Servlet / Tomcat 10.1 -->
-<dependency>
-<groupId>jakarta.servlet</groupId>
-<artifactId>jakarta.servlet-api</artifactId>
-<version>6.0.0</version>
-<scope>provided</scope>
-</dependency>
- 
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Firebase Admin SDK -->
-<dependency>
-<groupId>com.google.firebase</groupId>
-<artifactId>firebase-admin</artifactId>
-<version>9.7.0</version>
-</dependency>
- 
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.7.0</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>jakarta.servlet.jsp</groupId>
+            <artifactId>jakarta.servlet.jsp-api</artifactId>
+            <version>3.1.1</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Jersey -->
-<dependency>
-<groupId>org.glassfish.jersey.containers</groupId>
-<artifactId>jersey-container-servlet</artifactId>
-<version>${jersey.version}</version>
-</dependency>
- 
         <dependency>
-<groupId>org.glassfish.jersey.inject</groupId>
-<artifactId>jersey-hk2</artifactId>
-<version>${jersey.version}</version>
-</dependency>
- 
+            <groupId>org.glassfish.jersey.containers</groupId>
+            <artifactId>jersey-container-servlet</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
         <dependency>
-<groupId>org.glassfish.jersey.media</groupId>
-<artifactId>jersey-media-json-jackson</artifactId>
-<version>${jersey.version}</version>
-</dependency>
- 
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
         <!-- MongoDB -->
-<dependency>
-<groupId>org.mongodb</groupId>
-<artifactId>mongodb-driver-sync</artifactId>
-<version>${mongodb.version}</version>
-</dependency>
- 
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>${mongodb.version}</version>
+        </dependency>
+
         <!-- Gson -->
-<dependency>
-<groupId>com.google.code.gson</groupId>
-<artifactId>gson</artifactId>
-<version>2.13.1</version>
-</dependency>
- 
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.13.1</version>
+        </dependency>
+
         <!-- Validation -->
-<dependency>
-<groupId>org.hibernate.validator</groupId>
-<artifactId>hibernate-validator</artifactId>
-<version>8.0.1.Final</version>
-</dependency>
- 
+        <dependency>
+            <groupId>org.hibernate.validator</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>8.0.1.Final</version>
+        </dependency>
+
         <!-- Logging -->
-<dependency>
-<groupId>org.slf4j</groupId>
-<artifactId>slf4j-simple</artifactId>
-<version>2.0.17</version>
-</dependency>
- 
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.17</version>
+        </dependency>
+
     </dependencies>
- 
+
     <build>
-<plugins>
- 
+        <plugins>
+
             <!-- Java 17 -->
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-compiler-plugin</artifactId>
-<version>3.13.0</version>
-<configuration>
-<release>17</release>
-</configuration>
-</plugin>
- 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
+
             <!-- WAR -->
-<plugin>
-<groupId>org.apache.maven.plugins</groupId>
-<artifactId>maven-war-plugin</artifactId>
-<version>3.4.0</version>
-</plugin>
- 
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
+            </plugin>
+
         </plugins>
-</build>
- 
+    </build>
+
 </project>
- 
